@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>වෙස්වලාගත් සංඛ්‍යා — විද්‍යාත්මක අංකනය, දශම සහ දර්ශක</title>
+<style>
+  :root{
+    --ink:#1d2b27;
+    --paper:#f6f3ea;
+    --panel:#ffffff;
+    --rule:#d8d2c0;
+    --accent:#b5562b;   /* terracotta-ish but used sparingly as signal color */
+    --accent2:#2f6f5e;  /* lab green */
+    --soft:#efe9d8;
+    --mono:#3a4a45;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family: 'Abhaya Libre', 'Georgia', serif;
+    line-height:1.55;
+    padding:0 0 60px 0;
+  }
+  .display{
+    font-family: 'Abhaya Libre', 'Trebuchet MS', sans-serif;
+    font-weight:800;
+  }
+  .mono{
+    font-family:'Courier New', monospace;
+  }
+  header.hero{
+    background:linear-gradient(180deg,#20302b,#16221e);
+    color:#f3efe2;
+    padding:38px 20px 30px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::before{
+    content:"";
+    position:absolute;
+    top:-60px; right:-60px;
+    width:220px;height:220px;
+    background:radial-gradient(circle, rgba(181,86,43,0.35), transparent 70%);
+  }
+  header.hero h1{
+    font-size:clamp(1.5rem, 5vw, 2.4rem);
+    margin:0 0 8px;
+    letter-spacing:0.5px;
+  }
+  header.hero p{
+    margin:0;
+    color:#cfd8c9;
+    font-size:0.95rem;
+    max-width:600px;
+    margin:0 auto;
+  }
+  .powers{
+    margin-top:14px;
+    font-family:'Courier New',monospace;
+    font-size:0.85rem;
+    color:#9fd6bd;
+    letter-spacing:2px;
+  }
+
+  nav.tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    padding:16px 14px;
+    position:sticky;
+    top:0;
+    background:var(--paper);
+    z-index:50;
+    border-bottom:1px solid var(--rule);
+  }
+  nav.tabs button{
+    font-family:inherit;
+    font-weight:700;
+    font-size:0.82rem;
+    border:1px solid var(--rule);
+    background:var(--panel);
+    color:var(--ink);
+    padding:9px 14px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  nav.tabs button.active{
+    background:var(--accent2);
+    color:#fff;
+    border-color:var(--accent2);
+  }
+  nav.tabs button:hover{ border-color:var(--accent2); }
+
+  main{
+    max-width:760px;
+    margin:0 auto;
+    padding:10px 18px;
+  }
+  section.lesson{ display:none; }
+  section.lesson.active{ display:block; animation:fade .35s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:3px;
+    font-size:0.7rem;
+    color:var(--accent);
+    font-family:'Trebuchet MS',sans-serif;
+    font-weight:700;
+    margin-top:28px;
+  }
+  h2.title{
+    font-size:clamp(1.3rem,4vw,1.7rem);
+    margin:4px 0 14px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--rule);
+    border-radius:10px;
+    padding:18px 20px;
+    margin:16px 0;
+    box-shadow:0 1px 0 var(--rule);
+  }
+  .card.theory{ border-left:4px solid var(--accent2); }
+  .card.cheat{ border-left:4px solid var(--accent); background:#fdf6ee; }
+  .card.example{ border-left:4px solid #6b7f8f; }
+  .cheat h3, .theory h3, .example h3{
+    margin-top:0;
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:1rem;
+  }
+  .cheat h3::before{ content:"⚡ "; }
+  .theory h3::before{ content:"📖 "; }
+  .example h3::before{ content:"✏️ "; }
+
+  .step{
+    margin:8px 0;
+    padding:10px 12px;
+    background:var(--soft);
+    border-radius:6px;
+    font-family:'Courier New',monospace;
+    font-size:0.92rem;
+    overflow-x:auto;
+  }
+  .step .lbl{
+    color:var(--accent2);
+    font-weight:700;
+    font-family:'Trebuchet MS',sans-serif;
+    display:block;
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:3px;
+  }
+
+  .quiz{
+    background:#fff;
+    border:1px dashed var(--accent2);
+    border-radius:10px;
+    padding:16px;
+    margin:18px 0;
+  }
+  .quiz p.q{ font-weight:700; margin-top:0; }
+  .quiz input[type=text]{
+    font-family:'Courier New',monospace;
+    font-size:1rem;
+    padding:8px 10px;
+    border:1px solid var(--rule);
+    border-radius:6px;
+    width:100%;
+    max-width:220px;
+  }
+  .quiz button{
+    font-family:'Trebuchet MS',sans-serif;
+    font-weight:700;
+    background:var(--accent2);
+    color:#fff;
+    border:none;
+    padding:9px 16px;
+    border-radius:20px;
+    margin-left:8px;
+    cursor:pointer;
+  }
+  .quiz .feedback{
+    margin-top:10px;
+    font-weight:700;
+    font-size:0.9rem;
+  }
+  .ok{ color:#1f7a4a; }
+  .bad{ color:var(--accent); }
+  .row{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+
+  details.answer{
+    margin-top:10px;
+    background:#f1f7f3;
+    border-radius:6px;
+    padding:8px 12px;
+  }
+  details.answer summary{
+    cursor:pointer;
+    font-weight:700;
+    color:var(--accent2);
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:0.85rem;
+  }
+
+  table.qtable{
+    width:100%;
+    border-collapse:collapse;
+    margin:14px 0;
+    font-size:0.92rem;
+  }
+  table.qtable th, table.qtable td{
+    border:1px solid var(--rule);
+    padding:8px 10px;
+    text-align:left;
+    vertical-align:top;
+  }
+  table.qtable th{
+    background:var(--soft);
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .qid{ font-weight:800; color:var(--accent); font-family:'Trebuchet MS',sans-serif; }
+
+  .navbtns{
+    display:flex;
+    justify-content:space-between;
+    margin:34px 0 10px;
+  }
+  .navbtns button{
+    font-family:'Trebuchet MS',sans-serif;
+    font-weight:700;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    border-radius:20px;
+    cursor:pointer;
+  }
+  .navbtns button:disabled{ opacity:0.3; cursor:default; }
+
+  footer{
+    text-align:center;
+    padding:20px;
+    color:#7a7466;
+    font-size:0.8rem;
+  }
+
+  @media (max-width:480px){
+    nav.tabs button{ font-size:0.75rem; padding:7px 10px; }
+    .card{ padding:14px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1 class="display">වෙස්වලාගත් සංඛ්‍යා</h1>
+  <p>විද්‍යාත්මක අංකනය, දශම අංක ගණිතය සහ දර්ශක නීති — සරලව පැහැදිලි කර, පසුව ඔබේ වැඩ පත්‍රිකාව විසඳීමට භාවිතා කරයි.</p>
+  <div class="powers">10² · 10⁻³ · aⁿ × aᵘ = aⁿ⁺ᵘ</div>
+</header>
+
+<nav class="tabs">
+  <button data-target="t1" class="active">1. විද්‍යාත්මක අංකනය</button>
+  <button data-target="t2">2. දශම අංක ගණිතය</button>
+  <button data-target="t3">3. දර්ශක නීති</button>
+  <button data-target="t4">✅ විසඳූ වැඩ පත්‍රිකාව</button>
+</nav>
+
+<main>
+
+<!-- ============ LESSON 1: SCIENTIFIC NOTATION ============ -->
+<section class="lesson active" id="t1">
+  <p class="eyebrow">1 වැනි පාඩම</p>
+  <h2 class="title">විද්‍යාත්මක අංකනය</h2>
+
+  <div class="card theory">
+    <h3>මූලික අදහස</h3>
+    <p>විද්‍යාත්මක අංකනය යනු ඉතා විශාල හෝ ඉතා කුඩා සංඛ්‍යා ලිවීමේ ක්‍රමවත් ක්‍රමයකි. සෑම සංඛ්‍යාවක්ම පහත පරිදි ලියනු ලැබේ:</p>
+    <div class="step"><span class="lbl">ආකෘතිය</span>a × 10ⁿ &nbsp; මෙහි 1 ≤ a &lt; 10, සහ n යනු පූර්ණ සංඛ්‍යාවකි</div>
+    <p>ඒ නිසා 120,000 ලිවීම වෙනුවට අපි <span class="mono">1.2 × 10⁵</span> ලෙස ලියමු. අගය සමානයි, කියවීමට සහ සංසන්දනය කිරීමට පහසුය.</p>
+    <p>10 හි බලය යනු "දශම තිත කොපමණ පියවර ගණනක් සහ කුමන දිශාවට පනින්නේද" යන්න ලෙස සිතන්න.</p>
+  </div>
+
+  <div class="card cheat">
+    <h3>පහසු ක්‍රම</h3>
+    <p><b>විශාල සංඛ්‍යා (≥ 10):</b> දශම තිතට පෙර එක් ශුන්‍ය නොවන ඉලක්කමක් පමණක් ඉතිරි වන තුරු එය වමට ගෙන යන්න. ඔබ කොපමණ ස්ථාන ගණනක් ගෙන ගියාදැයි ගණන් කරන්න — එය ඔබේ <b>ධන</b> බලයයි.</p>
+    <p><b>කුඩා සංඛ්‍යා (&lt; 1):</b> දශම තිතට පෙර එක් ශුන්‍ය නොවන ඉලක්කමක් පිහිටන තුරු එය දකුණට ගෙන යන්න. ස්ථාන ගණන් කරන්න — එය ඔබේ <b>සෘණ</b> බලයයි.</p>
+    <p><b>ඉක්මන් පරීක්ෂාව:</b> දර්ශකය ධන → සංඛ්‍යාව විශාලයි. දර්ශකය සෘණ → සංඛ්‍යාව කුඩායි (භාගයක්). දර්ශකය මඟින් දශම-තිතේ පැනීම් ගණන ගණනය කරයි.</p>
+  </div>
+
+  <div class="card example">
+    <h3>උදාහරණ, සරල සිට සංකීර්ණ දක්වා</h3>
+    <div class="step"><span class="lbl">උදාහරණය A — 231</span>
+දශමස්ථානය වමට ස්ථාන 2ක් ගෙනයන්න: 2.31
+→ 231 = 2.31 × 10²
+    </div>
+    <div class="step"><span class="lbl">උදාහරණය B — 6400</span>
+6400 → 6.400, දශමය වමට ස්ථාන 3ක් ගෙන ගොස් ඇත
+→ 6400 = 6.4 × 10³
+    </div>
+    <div class="step"><span class="lbl">උදාහරණය C — 0.001</span>
+පළමු ශුන්‍ය නොවන ඉලක්කම තෙක් දශමය දකුණට ගෙනයන්න: 0.001 → 1 (දකුණට පියවර 3ක්)
+→ 0.001 = 1 × 10⁻³
+    </div>
+    <div class="step"><span class="lbl">උදාහරණය D — 0.00254</span>
+0.00254 → 2.54 (දකුණට පියවර 3ක්)
+→ 0.00254 = 2.54 × 10⁻³
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="q">උත්සාහ කරන්න: 0.00023 විද්‍යාත්මක අංකනයෙන් ලියන්න</p>
+    <div class="row">
+      <input type="text" id="q1" placeholder="උදා. 2.3 x 10^-4">
+      <button onclick="checkAns('q1','2.3x10^-4','f1')">පරීක්ෂා කරන්න</button>
+    </div>
+    <div class="feedback" id="f1"></div>
+  </div>
+
+  <div class="navbtns">
+    <button disabled>← ආපසු</button>
+    <button onclick="goTab('t2')">ඊළඟ: දශම අංක ගණිතය →</button>
+  </div>
+</section>
+
+<!-- ============ LESSON 2: DECIMAL ARITHMETIC ============ -->
+<section class="lesson" id="t2">
+  <p class="eyebrow">2 වැනි පාඩම</p>
+  <h2 class="title">මූලික දශම අංක ගණිතය</h2>
+
+  <div class="card theory">
+    <h3>මූලික අදහස</h3>
+    <p>ඔබේ වැඩ පත්‍රිකාව මේවා "දශම සංඛ්‍යා" ගැටලු ලෙස හඳුන්වයි — ඒවා +, ×, ÷ සමග දශම තිත් භාවිතා කිරීමයි, බොහෝ විට වරහන් ඇතුළත මිශ්‍ර කර ඇත. වැදගත් වන නීති හතරක්:</p>
+    <ul>
+      <li><b>එකතු කිරීම:</b> දශම තිත් පෙළගස්වන්න, ඉන්පසු සාමාන්‍ය පරිදි එකතු කරන්න.</li>
+      <li><b>ගුණ කිරීම:</b> දශම තිත නොසලකා ඉලක්කම් ගුණ කරන්න, ඉන්පසු සංඛ්‍යා දෙකෙහිම ඇති සම්පූර්ණ දශම ඉලක්කම් ගණන් කිරීමෙන් දශම තිත නැවත තබන්න.</li>
+      <li><b>බෙදීම:</b> බෙදුම්කරු පූර්ණ සංඛ්‍යාවක් බවට පත් කරන්න (උඩ සහ යට දෙකෙහිම දශමය එක හා සමානව වෙනස් කරන්න), ඉන්පසු බෙදන්න.</li>
+      <li><b>මෙහෙයුම් අනුපිළිවෙල (BODMAS/PEMDAS):</b> වරහන් → බල → බෙදීම/ගුණ කිරීම (වමේ සිට දකුණට) → එකතු කිරීම/අඩු කිරීම (වමේ සිට දකුණට).</li>
+    </ul>
+  </div>
+
+  <div class="card cheat">
+    <h3>පහසු ක්‍රම</h3>
+    <p><b>ගුණ කිරීමේදී දශමස්ථාන ගණන් කිරීම:</b> 5.264 (ස්ථාන 3) × 12.5 (ස්ථාන 1) → සුළු කිරීමට පෙර පිළිතුරෙහි දශමස්ථාන 3+1 = 4 ඇත.</p>
+    <p><b>දශමයකින් බෙදීම:</b> යට අගය පූර්ණ සංඛ්‍යාවක් වන තුරු ඉහළ සහ පහළ 10, 100, 1000... න් ගුණ කරන්න — පිළිතුර වෙනස් නොවේ.</p>
+    <p><b>සෑම විටම පළමුව වරහන්</b> — ප්‍රකාශනයේ වෙනත් තැනක ගුණ කිරීම පළමුව සිදුවිය යුතු සේ පෙනුණද.</p>
+  </div>
+
+  <div class="card example">
+    <h3>උදාහරණ, සරල සිට සංකීර්ණ දක්වා</h3>
+    <div class="step"><span class="lbl">උදාහරණය A — එකතු කිරීම</span>
+4.256 + 3.24
+  4.256
++ 3.240   (ස්ථානීය අගයන් පෙළගැසීමට ශුන්‍යයක් එක් කරන්න)
+--------
+  7.496
+    </div>
+    <div class="step"><span class="lbl">උදාහරණය B — ගුණ කිරීම</span>
+5.264 × 12.5
+→ දශම තිත් නොසලකා හරින්න: 5264 × 125 = 658,000
+→ සම්පූර්ණ දශම ස්ථාන = 3 + 1 = 4
+→ දකුණේ සිට ඉලක්කම් 4කට පසු තිත තබන්න: 65.8000 = 65.8
+    </div>
+    <div class="step"><span class="lbl">උදාහරණය C — බෙදීම සමඟ මිශ්‍ර වීම</span>
+6.667 × 15 ÷ 0.04
+පියවර 1 (වමේ සිට දකුණට): 6.667 × 15 = 100.005
+පියවර 2: 100.005 ÷ 0.04
+  → දෙකම 100 න් ගුණ කරන්න: 10000.5 ÷ 4 = 2500.125
+    </div>
+    <div class="step"><span class="lbl">උදාහරණය D — වරහන් + මිශ්‍ර මෙහෙයුම්</span>
+(2.36 + 4.5) × 6.67 ÷ 0.5
+පියවර 1 (වරහන්): 2.36 + 4.5 = 6.86
+පියවර 2: 6.86 × 6.67 = 45.7562
+පියවර 3: 45.7562 ÷ 0.5 = 91.5124
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="q">උත්සාහ කරන්න: 3.14 × 1.414 ÷ (1.732 + 0.5) — දශමස්ථාන 2කට ආසන්න කරන්න</p>
+    <div class="row">
+      <input type="text" id="q2" placeholder="උදා. 1.99">
+      <button onclick="checkAns('q2','1.99','f2')">පරීක්ෂා කරන්න</button>
+    </div>
+    <div class="feedback" id="f2"></div>
+  </div>
+
+  <div class="navbtns">
+    <button onclick="goTab('t1')">← විද්‍යාත්මක අංකනය</button>
+    <button onclick="goTab('t3')">ඊළඟ: දර්ශක නීති →</button>
+  </div>
+</section>
+
+<!-- ============ LESSON 3: EXPONENT RULES ============ -->
+<section class="lesson" id="t3">
+  <p class="eyebrow">3 වැනි පාඩම</p>
+  <h2 class="title">දර්ශක නීති</h2>
+
+  <div class="card theory">
+    <h3>මූලික අදහස</h3>
+    <p>දර්ශකයක් මඟින් පාදයක් එය විසින්ම කොපමණ වාර ගණනක් ගුණ කරන්නේද යන්න ගණනය කරයි: aⁿ = a × a × ... (n වාරයක්). ඔබේ පත්‍රිකාවේ ඇති සෑම දෙයක්ම පාහේ නීති පහක් ආවරණය කරයි:</p>
+    <div class="step"><span class="lbl">1. ගුණ කිරීම</span>aⁿ × aᵘ = a⁽ⁿ⁺ᵘ⁾</div>
+    <div class="step"><span class="lbl">2. බෙදීම</span>aⁿ ÷ aᵘ = a⁽ⁿ⁻ᵘ⁾</div>
+    <div class="step"><span class="lbl">3. බලයක බලයක්</span>(aⁿ)ᵘ = a⁽ⁿˣᵘ⁾</div>
+    <div class="step"><span class="lbl">4. සෘණ බලය</span>a⁻ⁿ = 1 / aⁿ</div>
+    <div class="step"><span class="lbl">5. විවිධ පාද, සමාන බලය</span>(a × b)ⁿ = aⁿ × bⁿ — බලය බෙදා හරින්න</div>
+    <p><b>වැදගත් උගුල:</b> මෙම නීති ඇත්තේ සමාන පාද ගුණ කිරීම/බෙදීම සඳහා පමණි. පද අතර මෙහෙයුම + හෝ - වන විට ඔබට කිසිවිටෙක දර්ශක එකතු කිරීමට හෝ අඩු කිරීමට නොහැක (උදා. M⁵ + M² තවදුරටත් සරල කළ නොහැක — අංක ගණිතයේදී x සහ x² වැනි ඒවා "අසමාන පද" වේ).</p>
+  </div>
+
+  <div class="card cheat">
+    <h3>පහසු ක්‍රම</h3>
+    <p><b>විද්‍යාත්මක අංකනය × / ÷:</b> 'සංඛ්‍යා කොටස' සහ '10-බල කොටස' වෙන වෙනම හසුරුවන්න, ඉන්පසු නැවත ඒකාබද්ධ කරන්න.
+    (a×10ⁿ) × (b×10ᵘ) = (a×b) × 10⁽ⁿ⁺ᵘ⁾</p>
+    <p><b>a×10ⁿ වර්ග කිරීම:</b> කොටස් දෙකම වර්ග කරන්න: (a×10ⁿ)² = a² × 10⁽²ⁿ⁾</p>
+    <p><b>ගුණිතයක සෘණ දර්ශකය:</b> (5×10²)⁻² → සියල්ල පෙරළන්න: = 1/(5²×10⁴) = 1/(25×10⁴) → සාමාන්‍ය පරිදි භාගය සරල කරන්න.</p>
+    <p><b>අකුරු ද 10 හා සමානව ක්‍රියා කරයි:</b> L²×L³ = L⁵, M/L = M·L⁻¹ — එකම නීති පහ, වෙනස් සංකේත.</p>
+  </div>
+
+  <div class="card example">
+    <h3>උදාහරණ, සරල සිට සංකීර්ණ දක්වා</h3>
+    <div class="step"><span class="lbl">උදාහරණය A — ගුණ කිරීම</span>
+(4 × 10²) × (2 × 10³)
+= (4×2) × 10⁽²⁺³⁾
+= 8 × 10⁵
+    </div>
+    <div class="step"><span class="lbl">උදාහරණය B — බලයක බලයක්</span>
+(2.5 × 10⁴)²
+= 2.5² × 10⁽⁴ˣ²⁾
+= 6.25 × 10⁸
+    </div>
+    <div class="step"><span class="lbl">උදාහරණය C — සෘණ බලය</span>
+(5 × 10²)⁻²
+= 5⁻² × 10⁻⁴
+= (1/25) × 10⁻⁴
+= 0.04 × 10⁻⁴
+= 4 × 10⁻⁶  (ඉදිරිපස ඉලක්කම 1 සහ 10 අතර වන පරිදි සකස් කර ඇත)
+    </div>
+    <div class="step"><span class="lbl">උදාහරණය D — බෙදීම</span>
+(8 × 10⁵) / (2 × 10⁻³)
+= (8/2) × 10⁽⁵⁻⁽⁻³⁾⁾
+= 4 × 10⁸
+    </div>
+    <div class="step"><span class="lbl">උදාහරණය E — 10 පමණක් නොව අකුරු ද</span>
+M L T⁻² / L²
+= M × L⁽¹⁻²⁾ × T⁻²
+= M L⁻¹ T⁻²
+    </div>
+  </div>
+
+  <div class="quiz">
+    <p class="q">උත්සාහ කරන්න: සරල කරන්න (7.6 × 10⁻²³) ÷ (1.9 × 10⁻¹³)</p>
+    <div class="row">
+      <input type="text" id="q3" placeholder="උදා. 4 x 10^-10">
+      <button onclick="checkAns('q3','4x10^-10','f3')">පරීක්ෂා කරන්න</button>
+    </div>
+    <div class="feedback" id="f3"></div>
+  </div>
+
+  <div class="navbtns">
+    <button onclick="goTab('t2')">← දශම අංක ගණිතය</button>
+    <button onclick="goTab('t4')">ඊළඟ: වැඩ පත්‍රිකාව විසඳන්න →</button>
+  </div>
+</section>
+
+<!-- ============ WORKSHEET SOLUTIONS ============ -->
+<section class="lesson" id="t4">
+  <p class="eyebrow">දැන් එය යොදන්න</p>
+  <h2 class="title">ඔබේ වැඩ පත්‍රිකාව — සම්පූර්ණයෙන්ම විසඳා ඇත</h2>
+  <p>ඔබේ ඡායාරූපයේ ඇති සෑම ප්‍රශ්නයකටම පිළිතුරු, පිටුවේ ඇති ආකාරයටම මෙහි කාණ්ඩ කර ඇත. ඔබ පළමුව ඔබේ පිළිතුර පරීක්ෂා කිරීමට කැමති නම්, පියවර බැලීම සඳහා එක් එක් පේළිය මත තට්ටු කරන්න.</p>
+
+  <h3 style="font-family:'Trebuchet MS',sans-serif;color:var(--accent2);">1 වන කොටස — විද්‍යාත්මක අංකනය</h3>
+  <p style="font-size:0.85rem;color:#666;">සටහන: (4) සහ (9) අයිතම ඡායාරූපයෙන් කැපී ගොස් ඇත, එබැවින් ඒවා පහත මඟ හැර ඇත — ඔබට ඒවා ද විසඳීමට අවශ්‍ය නම් මඟ හැරුණු සංඛ්‍යා එවන්න.</p>
+  <div class="card example">
+    <h3><span class="qid">(1)</span> 231</h3>
+    <div class="step"><span class="lbl">පියවර 1 — දශම තිත සොයන්න</span>231 යනු පූර්ණ සංඛ්‍යාවකි, එබැවින් දශම තිත අවසානයේ පිහිටයි: 231.0</div>
+    <div class="step"><span class="lbl">පියවර 2 — එය වමට ගෙනයන්න</span>හරියටම එක් ශුන්‍ය නොවන ඉලක්කමක් ඊට පෙර ඉතිරි වන තුරු තිත වමට ගෙනයන්න: 231.0 → 2.31 (ස්ථාන 2 ක් ගෙන ගියේය)</div>
+    <div class="step"><span class="lbl">පියවර 3 — එම චලන ගණන දර්ශකය වේ</span>ස්ථාන 2ක් වමට ගෙන ගියේය → දර්ශකය = +2</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>231 = 2.31 × 10²</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(2)</span> 6400</h3>
+    <div class="step"><span class="lbl">පියවර 1</span>දශම තිත අවසානයේ ලියන්න: 6400.0</div>
+    <div class="step"><span class="lbl">පියවර 2</span>තිතට පෙර එක් ඉලක්කමක් ඉතිරි වන තෙක් වමට ගෙනයන්න: 6400.0 → 6.400 (ස්ථාන 3)</div>
+    <div class="step"><span class="lbl">පියවර 3</span>වමට ස්ථාන 3ක් → දර්ශකය = +3</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>6400 = 6.4 × 10³</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(3)</span> 120,000</h3>
+    <div class="step"><span class="lbl">පියවර 1</span>120,000.0 → එයට පෙර "1" පමණක් ඉතිරි වන තුරු තිත වමට ගෙනයන්න: 1.20000 (ස්ථාන 5)</div>
+    <div class="step"><span class="lbl">පියවර 2</span>වමට ස්ථාන 5ක් → දර්ශකය = +5</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>120,000 = 1.2 × 10⁵</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(6)</span> 0.001</h3>
+    <div class="step"><span class="lbl">පියවර 1 — කුඩා සංඛ්‍යාවකි, එබැවින් දකුණට ගෙනයන්න</span>සංඛ්‍යාව 1 ට වඩා අඩු බැවින්, ඔබ පළමු ශුන්‍ය නොවන ඉලක්කම වෙත ළඟා වන තෙක් දශම තිත දකුණට ගෙන යන්න.</div>
+    <div class="step"><span class="lbl">පියවර 2</span>0.001 → 0.0[0]1 → දකුණට ස්ථාන 3ක් ගමන් කිරීමෙන් පසු "1" වෙත ළඟා වේ</div>
+    <div class="step"><span class="lbl">පියවර 3 — දකුණට යාම = සෘණ දර්ශකය</span>දකුණට ස්ථාන 3ක් → දර්ශකය = −3</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>0.001 = 1 × 10⁻³</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(7)</span> 0.00254</h3>
+    <div class="step"><span class="lbl">පියවර 1</span>එක් ශුන්‍ය නොවන ඉලක්කමක් ඉදිරියෙන් ඇති තුරු දශම තිත දකුණට ගෙනයන්න: 0.00254 → 2.54</div>
+    <div class="step"><span class="lbl">පියවර 2 — පියවර ගණන් කරන්න</span>0→0→2: එනම් දකුණට ස්ථාන 3ක් ගෙන ගොස් ඇත</div>
+    <div class="step"><span class="lbl">පියවර 3</span>දකුණට ස්ථාන 3ක් → දර්ශකය = −3</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>0.00254 = 2.54 × 10⁻³</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(8)</span> 0.00023</h3>
+    <div class="step"><span class="lbl">පියවර 1</span>එක් ශුන්‍ය නොවන ඉලක්කමක් ඉදිරියෙන් ඇති තුරු දශම තිත දකුණට ගෙනයන්න: 0.00023 → 2.3</div>
+    <div class="step"><span class="lbl">පියවර 2 — පියවර ගණන් කරන්න</span>0→0→0→2: එනම් දකුණට ස්ථාන 4ක් ගෙන ගොස් ඇත</div>
+    <div class="step"><span class="lbl">පියවර 3</span>දකුණට ස්ථාන 4ක් → දර්ශකය = −4</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>0.00023 = 2.3 × 10⁻⁴</div>
+  </div>
+
+  <h3 style="font-family:'Trebuchet MS',sans-serif;color:var(--accent2);">2 වන කොටස — දශම අංක ගණිතය</h3>
+  <div class="card example">
+    <h3><span class="qid">(1)</span> 4.256 + 3.24</h3>
+    <div class="step"><span class="lbl">පියවර 1 — දශම තිත් පෙළගස්වන්න</span>  4.256
++ 3.240   (දෙකටම දශම ස්ථාන 3ක් තිබෙන පරිදි ශුන්‍යයකින් පුරවා ඇත)</div>
+    <div class="step"><span class="lbl">පියවර 2 — සාමාන්‍ය පරිදි එකතු කරන්න, දකුණේ සිට වමට</span>6+0=6, 5+4=9, 2+2=4, 4+3=7 → 7.496</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>4.256 + 3.24 = 7.496</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(3)</span> 5.264 × 12.5</h3>
+    <div class="step"><span class="lbl">පියවර 1 — මුලින්ම දශම තිත් නොසලකා හරින්න</span>5264 × 125 = 658,000</div>
+    <div class="step"><span class="lbl">පියවර 2 — භාවිතා කළ සම්පූර්ණ දශම ස්ථාන ගණන් කරන්න</span>5.264 හි දශම ස්ථාන 3ක් ඇත, 12.5 හි 1ක් ඇත → එකතුව = 3 + 1 = 4</div>
+    <div class="step"><span class="lbl">පියවර 3 — තිත නැවත තබන්න</span>658000 → දකුණේ සිට ඉලක්කම් 4ක් ගණන් කිරීම → 65.8000</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>5.264 × 12.5 = 65.8</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(5)</span> 6.667 × 15 ÷ .04</h3>
+    <div class="step"><span class="lbl">පියවර 1 — වමේ සිට දකුණට: මුලින්ම ගුණ කරන්න</span>6.667 × 15 = 100.005</div>
+    <div class="step"><span class="lbl">පියවර 2 — දැන් 0.04 න් බෙදන්න</span>දශමයකින් බෙදීමට, ඉහළ සහ පහළ 100 න් ගුණ කරන්න එවිට පහළ අගය පූර්ණ සංඛ්‍යාවක් වේ: 100.005 ÷ 0.04 = 10000.5 ÷ 4</div>
+    <div class="step"><span class="lbl">පියවර 3 — බෙදීම කරන්න</span>10000.5 ÷ 4 = 2500.125</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>6.667 × 15 ÷ 0.04 = 2500.125</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(7)</span> (2.36 + 4.5) × 6.67 ÷ 0.5</h3>
+    <div class="step"><span class="lbl">පියවර 1 — පළමුව වරහන්</span>2.36 + 4.5 = 6.86</div>
+    <div class="step"><span class="lbl">පියවර 2 — ගුණ කරන්න</span>6.86 × 6.67 = 45.7562</div>
+    <div class="step"><span class="lbl">පියවර 3 — බෙදන්න</span>45.7562 ÷ 0.5 = 91.5124  (0.5 න් බෙදීම යනු 2 න් ගුණ කිරීමට සමාන වේ)</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>(2.36 + 4.5) × 6.67 ÷ 0.5 = 91.5124</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(9)</span> 3.14 × 1.414 ÷ (1.732 + 0.5)</h3>
+    <div class="step"><span class="lbl">පියවර 1 — පළමුව වරහන්</span>1.732 + 0.5 = 2.232</div>
+    <div class="step"><span class="lbl">පියවර 2 — ඉදිරිපස කොටස ගුණ කරන්න</span>3.14 × 1.414 = 4.43996</div>
+    <div class="step"><span class="lbl">පියවර 3 — බෙදන්න</span>4.43996 ÷ 2.232 ≈ 1.9892</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>3.14 × 1.414 ÷ (1.732 + 0.5) ≈ 1.9892</div>
+  </div>
+
+  <h3 style="font-family:'Trebuchet MS',sans-serif;color:var(--accent2);">3 වන කොටස — දර්ශක නීති</h3>
+  <div class="card example">
+    <h3><span class="qid">(1)</span> (4 × 10²) × (2 × 10³)</h3>
+    <div class="step"><span class="lbl">පියවර 1 — සංඛ්‍යා කොටස් ගුණ කරන්න</span>4 × 2 = 8</div>
+    <div class="step"><span class="lbl">පියවර 2 — දර්ශක එකතු කරන්න (ගුණ කිරීම = බල එකතු කිරීම)</span>10² × 10³ = 10⁽²⁺³⁾ = 10⁵</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>8 × 10⁵</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(3)</span> (2.5 × 10⁴)²</h3>
+    <div class="step"><span class="lbl">පියවර 1 — සංඛ්‍යා කොටස වර්ග කරන්න</span>2.5² = 6.25</div>
+    <div class="step"><span class="lbl">පියවර 2 — දර්ශකය 2 න් ගුණ කරන්න (බලයක බලයක්)</span>(10⁴)² = 10⁽⁴ˣ²⁾ = 10⁸</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>6.25 × 10⁸</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(5)</span> (5 × 10²)⁻²</h3>
+    <div class="step"><span class="lbl">පියවර 1 — -2 බලය කොටස් දෙකටම යොදන්න</span>5⁻² × 10⁽²ˣ⁻²⁾ = 5⁻² × 10⁻⁴</div>
+    <div class="step"><span class="lbl">පියවර 2 — සෘණ බලය භාගයක් බවට පත් කරන්න</span>5⁻² = 1/5² = 1/25 = 0.04</div>
+    <div class="step"><span class="lbl">පියවර 3 — ඒකාබද්ධ කරන්න</span>0.04 × 10⁻⁴</div>
+    <div class="step"><span class="lbl">පියවර 4 — ඉදිරිපස ඉලක්කම 1 සහ 10 අතර වන පරිදි සකස් කරන්න</span>0.04 = 4 × 10⁻², එබැවින් 0.04 × 10⁻⁴ = 4 × 10⁻² × 10⁻⁴ = 4 × 10⁻⁶</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>4 × 10⁻⁶</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(7)</span> (8 × 10⁵) ÷ (2 × 10⁻³)</h3>
+    <div class="step"><span class="lbl">පියවර 1 — සංඛ්‍යා කොටස් බෙදන්න</span>8 ÷ 2 = 4</div>
+    <div class="step"><span class="lbl">පියවර 2 — දර්ශක අඩු කරන්න (බෙදීම = බල අඩු කිරීම)</span>10⁵ ÷ 10⁻³ = 10⁽⁵⁻⁽⁻³⁾⁾ = 10⁽⁵⁺³⁾ = 10⁸</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>4 × 10⁸</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(9)</span> (7.6 × 10⁻²³) ÷ (1.9 × 10⁻¹³)</h3>
+    <div class="step"><span class="lbl">පියවර 1 — සංඛ්‍යා කොටස් බෙදන්න</span>7.6 ÷ 1.9 = 4</div>
+    <div class="step"><span class="lbl">පියවර 2 — දර්ශක අඩු කරන්න</span>10⁻²³ ÷ 10⁻¹³ = 10⁽⁻²³⁻⁽⁻¹³⁾⁾ = 10⁻¹⁰</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>4 × 10⁻¹⁰</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(11)</span> L² × L³</h3>
+    <div class="step"><span class="lbl">පියවර 1 — සමාන පාද (L), ගුණ කරනු ලැබේ</span>නීති 1 භාවිතා කරන්න: දර්ශක එකතු කරන්න</div>
+    <div class="step"><span class="lbl">පියවර 2</span>L⁽²⁺³⁾ = L⁵</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>L⁵</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(13)</span> M / L</h3>
+    <div class="step"><span class="lbl">පියවර 1 — විවිධ පාද බෙදනු ලැබේ</span>ඒකාබද්ධ කිරීමට පොදු පාදයක් නොමැත, නමුත් හරයේ ඇති L සෘණ දර්ශකයක් භාවිතයෙන් නැවත ලිවිය හැක</div>
+    <div class="step"><span class="lbl">පියවර 2</span>1/L = L⁻¹, එබැවින් M/L = M × L⁻¹</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>M L⁻¹</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(15)</span> M L T⁻² / L²</h3>
+    <div class="step"><span class="lbl">පියවර 1 — M සහ T බෙදීමට සමාන පාදයක් නොමැත, එබැවින් ඒවා නොවෙනස්ව පවතී</span>M එලෙසම පවතී, T⁻² එලෙසම පවතී</div>
+    <div class="step"><span class="lbl">පියවර 2 — L පමණක් පුනරාවර්තනය වේ (ඉහළ L¹ ඇත, පහළ L² ඇත) — දර්ශක අඩු කරන්න</span>L⁽¹⁻²⁾ = L⁻¹</div>
+    <div class="step"><span class="lbl">පියවර 3 — කොටස් තුනම ඒකාබද්ධ කරන්න</span>M × L⁻¹ × T⁻²</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>M L⁻¹ T⁻²</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(17)</span> M⁵ + M²</h3>
+    <div class="step"><span class="lbl">පියවර 1 — මෙහෙයුම පරීක්ෂා කරන්න</span>මෙය එකතු කිරීමකි, ගුණ කිරීම හෝ බෙදීම නොවේ — දර්ශක නීති පහ ක්‍රියා කරන්නේ ×, ÷, සහ බල සඳහා පමණි</div>
+    <div class="step"><span class="lbl">පියවර 2 — වීජ ගණිතය සමඟ සසඳන්න</span>x⁵ + x² තනි x බලයක් බවට පත් විය නොහැකි සේම, M⁵ සහ M² දර්ශක වෙනස් වන බැවින් "අසමාන පද" වේ</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>තවදුරටත් සරල කළ නොහැක — M⁵ + M² ලෙස තබන්න</div>
+  </div>
+
+  <div class="card example">
+    <h3><span class="qid">(19)</span> 4 × 10³ + 5 × 10²</h3>
+    <div class="step"><span class="lbl">පියවර 1 — මෙය ද එකතු කිරීමකි, එබැවින් දර්ශක එකතු නොකරන්න — පළමුව සෑම පදයක්ම සාමාන්‍ය සංඛ්‍යාවක් බවට පත් කරන්න</span>4 × 10³ = 4000  සහ  5 × 10² = 500</div>
+    <div class="step"><span class="lbl">පියවර 2 — සැබෑ සංඛ්‍යා එකතු කරන්න</span>4000 + 500 = 4500</div>
+    <div class="step"><span class="lbl">පියවර 3 — ප්‍රතිඵලය නැවත විද්‍යාත්මක අංකනයට පරිවර්තනය කරන්න</span>4500 → 4.5 × 10³</div>
+    <div class="step"><span class="lbl">පිළිතුර</span>4500 = 4.5 × 10³</div>
+  </div>
+
+  <div class="navbtns">
+    <button onclick="goTab('t3')">← දර්ශක නීති</button>
+    <button disabled>පාඩමේ අවසානය 🎉</button>
+  </div>
+</section>
+
+</main>
+
+<footer>පියවරෙන් පියවර පුහුණුවීම සඳහා සාදන ලදි — ඕනෑම වේලාවක ඕනෑම ටැබයක් වෙත නැවත පිවිසෙන්න.</footer>
+
+<script>
+function goTab(id){
+  document.querySelectorAll('section.lesson').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector('nav.tabs button[data-target="'+id+'"]').classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=> goTab(btn.dataset.target));
+});
+
+function normalize(s){
+  return s.toLowerCase().replace(/\s+/g,'').replace(/×/g,'x').replace(/\*/g,'x');
+}
+function checkAns(inputId, correct, feedbackId){
+  const val = normalize(document.getElementById(inputId).value);
+  const fb = document.getElementById(feedbackId);
+  if(val === correct.toLowerCase() || val === correct.toLowerCase().replace('x10^','×10^')){
+    fb.innerHTML = '✅ <span class="ok">නිවැරදියි! ඉතා හොඳයි.</span>';
+  } else if(val.length===0){
+    fb.innerHTML = '<span class="bad">පළමුව පිළිතුරක් ඇතුළත් කරන්න.</span>';
+  } else {
+    fb.innerHTML = '❌ <span class="bad">තරමක් නිවැරදි නැත - ඉහත පියවර නැවත පරීක්ෂා කර නැවත උත්සාහ කරන්න.</span>';
+  }
+}
+</script>
+
+</body>
+</html>
